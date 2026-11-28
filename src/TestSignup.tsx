@@ -7,7 +7,7 @@ const TestSignup = () => {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
 
-  const handleSignup = async (e) => {
+  const handleSignup = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     try {
       // 1. Create user in Authentication
@@ -22,7 +22,7 @@ const TestSignup = () => {
 
       alert("Success! Check your Firebase Console now.");
     } catch (err) {
-      alert(err.message);
+      alert(err instanceof Error ? err.message : "Signup failed");
     }
   };
 

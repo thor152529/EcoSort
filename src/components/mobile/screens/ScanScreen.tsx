@@ -29,7 +29,7 @@ export function ScanScreen() {
   const [preview, setPreview] = useState<string | null>(null);
   const [history, setHistory] = useState<HistoryItem[]>(readHistory);
   const [status, setStatus] = useState("Ready to scan");
-  const [demoItem, setDemoItem] = useState("Plastic Bottle");
+  const [demoItem, setDemoItem] = useState("Auto");
 
   const handleImage = async (file?: File) => {
     if (!file || saving) return;
@@ -37,7 +37,7 @@ export function ScanScreen() {
     setPreview(URL.createObjectURL(file));
 
     try {
-      const result: WasteAnalysis = await analyzeWasteImage(file);
+      const result: WasteAnalysis = await analyzeWasteImage(file, demoItem);
 
       setAnalysis(result);
 
@@ -160,7 +160,30 @@ export function ScanScreen() {
 
       {!analysis && (
         <>
-          <div className="mx-5 mt-3 rounded-2xl bg-primary-foreground/8 border border-primary-foreground/10 p-3">\n            <div className="flex items-center justify-between gap-2"><div><p className="text-[10px] font-bold">Demo scenario</p><p className="text-[8px] opacity-55">Choose what is actually visible in the photo.</p></div><select value={demoItem} onChange={(e) => setDemoItem(e.target.value)} className="max-w-[145px] rounded-xl bg-primary-foreground/10 border border-primary-foreground/15 px-2 py-2 text-[9px] font-semibold outline-none"><option>Plastic Bottle</option><option>Banana Peel</option><option>Cardboard Box</option><option>Old Smartphone</option><option>Aluminium Can</option><option>Glass Jar</option><option>Food Scraps</option><option>USB Charger</option></select></div>\n          </div>\n          <div className="mx-5 mt-3 grid grid-cols-3 gap-2">
+          <div className="mx-5 mt-3 rounded-2xl bg-primary-foreground/8 border border-primary-foreground/10 p-3">
+            <div className="flex items-center justify-between gap-2">
+              <div>
+                <p className="text-[10px] font-bold">Demo scenario</p>
+                <p className="text-[8px] opacity-55">Choose Auto (filename) or pick what is visible.</p>
+              </div>
+              <select
+                value={demoItem}
+                onChange={(e) => setDemoItem(e.target.value)}
+                className="max-w-[145px] rounded-xl bg-primary-foreground/10 border border-primary-foreground/15 px-2 py-2 text-[9px] font-semibold outline-none"
+              >
+                <option value="Auto">Auto (Filename)</option>
+                <option>Plastic Bottle</option>
+                <option>Banana Peel</option>
+                <option>Cardboard Box</option>
+                <option>Old Smartphone</option>
+                <option>Aluminium Can</option>
+                <option>Glass Jar</option>
+                <option>Food Scraps</option>
+                <option>USB Charger</option>
+              </select>
+            </div>
+          </div>
+          <div className="mx-5 mt-3 grid grid-cols-3 gap-2">
             {[{ icon: Camera, title: "Photo", sub: "Camera ready" }, { icon: Recycle, title: "5 bins", sub: "Smart routing" }, { icon: Award, title: "25 pts", sub: "Max / scan" }].map(({ icon: Icon, title, sub }) => (
               <div key={title} className="rounded-2xl bg-primary-foreground/8 border border-primary-foreground/10 p-2.5 text-center"><Icon className="h-4 w-4 text-accent mx-auto" /><p className="text-[10px] font-bold mt-1">{title}</p><p className="text-[8px] opacity-55">{sub}</p></div>
             ))}
@@ -168,7 +191,7 @@ export function ScanScreen() {
           <div className="mx-5 mt-3 rounded-2xl bg-primary-foreground/8 border border-primary-foreground/10 p-3">
             <div className="flex items-center gap-2"><History className="h-4 w-4 text-accent" /><p className="text-[10px] font-bold">Recent demo scans</p><span className="ml-auto text-[8px] opacity-50">{history.length}/5</span></div>
             {history.length === 0 ? <p className="text-[9px] opacity-55 mt-2">Your first scan will appear here.</p> : <div className="mt-2 space-y-1.5">{history.slice(0, 3).map((item, i) => (
-              <div key={`${item.at}-${i}`} className="flex items-center gap-2 rounded-xl bg-primary-foreground/5 px-2.5 py-2"><div className="h-7 w-7 rounded-lg bg-accent/15 flex items-center justify-center"><Recycle className="h-3.5 w-3.5 text-accent" /></div><div className="flex-1 min-w-0"><p className="text-[9px] font-bold truncate">{item.item}</p><p className="text-[8px] opacity-50">{item.at} • ${item.source === "demo" ? "Demo" : "Live"}</p></div><span className="text-[9px] font-bold text-accent">+{item.points}</span></div>
+              <div key={`${item.at}-${i}`} className="flex items-center gap-2 rounded-xl bg-primary-foreground/5 px-2.5 py-2"><div className="h-7 w-7 rounded-lg bg-accent/15 flex items-center justify-center"><Recycle className="h-3.5 w-3.5 text-accent" /></div><div className="flex-1 min-w-0"><p className="text-[9px] font-bold truncate">{item.item}</p><p className="text-[8px] opacity-50">{item.at} • {item.source === "demo" ? "Demo" : "Live"}</p></div><span className="text-[9px] font-bold text-accent">+{item.points}</span></div>
             ))}</div>}
           </div>
         </>
